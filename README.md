@@ -12,6 +12,7 @@ Create **oriented boxes** and **triangle UV fills** from clicks on existing geom
 - **Edge Bridge** — 2 edges; bridge two cube edges with 1 flat panel or 2–12 smoothly curved loft cubes
 - **Lock UV Aspect Ratio** — toggle button in the UV toolbar; scales UV Size X and Y proportionally when either is changed
 - **Arrange Selected Face UVs** — 1-click button in the UV toolbar & Tools menu; projects selected faces into UV space matching their 3D layout & orientation (auto-rotates 0°/90°/180°/270°) for easy painting
+- **Remove Hidden Faces** — `Tools → Remove Hidden Faces`; deletes faces completely buried inside solid opaque cubes or sealed inside the model, reports how many were removed, and supports single-step `Ctrl+Z` Undo
 
 ## Install
 

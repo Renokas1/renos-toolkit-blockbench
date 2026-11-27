@@ -58,6 +58,10 @@ Toggle **Lock UV Aspect Ratio** (lock icon in the UV toolbar) so changing either
 
 Select the faces you want to paint together (e.g. a multi-panel headlight) and click **Arrange Selected Face UVs** (grid icon in the UV toolbar) to project them into UV space matching their 3D layout, proportional sizes, and optimal 0°/90°/180°/270° rotation.
 
+## Remove Hidden Faces (`Tools → Remove Hidden Faces`)
+
+Removes faces that are impossible to see (completely covered by solid opaque cubes or sealed inside an opaque shell—transparent windows and `tri_fill` planes do not hide faces behind them), reports the exact count removed, and can be undone in one step with `Ctrl+Z`.
+
 ### Snap modifiers (all tools)
 
 | Modifier | Snaps to |
