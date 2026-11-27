@@ -26,10 +26,12 @@ function registerTriCubePlugin(TriCube) {
       TriCube.registerPivotSnapToolUi();
       TriCube.registerPanelJoinToolUi();
       TriCube.registerEdgeBridgeToolUi();
+      TriCube.registerUvAspectLockUi?.();
+      TriCube.registerUvArrangeActionUi?.();
       console.log(
         `%c[Tri-Cube] v${PLUGIN_VERSION} loaded OK`,
         'color:#33ff66;font-weight:bold',
-        '— Tri-Cube, Quad-Cube, Tri-Fill, Pivot Snap, Panel Join, Edge Bridge'
+        '— Tri-Cube, Quad-Cube, Tri-Fill, Pivot Snap, Panel Join, Edge Bridge, UV Tools'
       );
     },
     onunload() {
@@ -40,6 +42,8 @@ function registerTriCubePlugin(TriCube) {
       TriCube.unregisterPivotSnapToolUi?.();
       TriCube.unregisterPanelJoinToolUi?.();
       TriCube.unregisterEdgeBridgeToolUi?.();
+      TriCube.unregisterUvAspectLockUi?.();
+      TriCube.unregisterUvArrangeActionUi?.();
       TriCube.disposePickGizmo?.();
     },
   });

@@ -50,6 +50,14 @@ Creates a **zero-depth coplanar face** with **only the camera-facing side enable
 1. Enable **Tools → Edge Bridge Tool**.
 2. Click an edge on Cube A, then an edge on Cube B to bridge them with `1` flat panel or `2–12` smoothly curved loft cubes (`1–9` or `+/-` segments, `C` smooth/linear, `F` flip twist, `[/]` depth).
 
+## Lock UV Aspect Ratio (UV Toolbar)
+
+Toggle **Lock UV Aspect Ratio** (lock icon in the UV toolbar) so changing either UV Size X or UV Size Y scales the other axis proportionally.
+
+## Arrange Selected Face UVs (UV Toolbar / Tools)
+
+Select the faces you want to paint together (e.g. a multi-panel headlight) and click **Arrange Selected Face UVs** (grid icon in the UV toolbar) to project them into UV space matching their 3D layout, proportional sizes, and optimal 0°/90°/180°/270° rotation.
+
 ### Snap modifiers (all tools)
 
 | Modifier | Snaps to |
