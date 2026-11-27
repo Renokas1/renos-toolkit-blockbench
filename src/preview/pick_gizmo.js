@@ -16,6 +16,7 @@ function registerPickGizmo(TriCube) {
   let pickMeshes = [];
   let lineGroup = null;
   let ghostGroup = null;
+  let highlightGroup = null;
 
   function ensureRoot() {
     if (root || typeof THREE === 'undefined' || typeof Canvas === 'undefined') return root;
@@ -166,6 +167,28 @@ function registerPickGizmo(TriCube) {
     group.add(line);
   }
 
+  const GHOST_EDGE_PAIRS = [
+    [0, 1],
+    [0, 2],
+    [0, 4],
+    [1, 3],
+    [1, 5],
+    [2, 3],
+    [2, 6],
+    [3, 7],
+    [4, 5],
+    [4, 6],
+    [5, 7],
+    [6, 7],
+  ];
+
+  function addGhostBox(group, corners, color) {
+    if (!corners || corners.length !== 8) return;
+    for (const [a, b] of GHOST_EDGE_PAIRS) {
+      addLine(group, corners[a], corners[b], color);
+    }
+  }
+
   function setGhostCube(corners) {
     ensureRoot();
     if (!root) return;
@@ -180,22 +203,73 @@ function registerPickGizmo(TriCube) {
       return;
     }
 
-    const edgePairs = [
-      [0, 1],
-      [0, 2],
-      [0, 4],
-      [1, 3],
-      [1, 5],
-      [2, 3],
-      [2, 6],
-      [3, 7],
-      [4, 5],
-      [4, 6],
-      [5, 7],
-      [6, 7],
-    ];
-    for (const [a, b] of edgePairs) {
-      addLine(ghostGroup, corners[a], corners[b], COLORS.ghost);
+    addGhostBox(ghostGroup, corners, COLORS.ghost);
+    refreshPreview();
+  }
+
+  /**
+   * Draw multiple ghost wireframes at once.
+   * Each entry can be corners[8] or { corners: corners[8], color?: hex }.
+   */
+  function setGhostCubes(entries) {
+    ensureRoot();
+    if (!root) return;
+    if (!ghostGroup) {
+      ghostGroup = new THREE.Group();
+      ghostGroup.name = 'tri_cube_ghost';
+      root.add(ghostGroup);
+    }
+    clearGroup(ghostGroup);
+    if (!entries || !entries.length) {
+      refreshPreview();
+      return;
+    }
+
+    for (const entry of entries) {
+      if (Array.isArray(entry)) {
+        addGhostBox(ghostGroup, entry, COLORS.ghost);
+      } else if (entry?.corners) {
+        addGhostBox(ghostGroup, entry.corners, entry.color ?? COLORS.ghost);
+      }
+    }
+    refreshPreview();
+  }
+
+  /**
+   * Highlight full edges and/or face borders.
+   * items: Array of { type: 'edge', a, b, color? } or { type: 'face', corners[4], color? }
+   */
+  function setHighlights(items) {
+    ensureRoot();
+    if (!root) return;
+    if (!highlightGroup) {
+      highlightGroup = new THREE.Group();
+      highlightGroup.name = 'tri_cube_highlights';
+      root.add(highlightGroup);
+    }
+    clearGroup(highlightGroup);
+    if (!items || !items.length) {
+      refreshPreview();
+      return;
+    }
+
+    for (const item of items) {
+      const color = item.color ?? COLORS.hover;
+      if (item.type === 'edge' && item.a && item.b) {
+        addLine(highlightGroup, item.a, item.b, color);
+        const rA = TriCube.markerRadiusAt(item.a) * 0.85;
+        const rB = TriCube.markerRadiusAt(item.b) * 0.85;
+        const mA = makeSphere(color, 0.95, rA);
+        const mB = makeSphere(color, 0.95, rB);
+        setMeshPosition(mA, item.a, rA);
+        setMeshPosition(mB, item.b, rB);
+        highlightGroup.add(mA);
+        highlightGroup.add(mB);
+      } else if (item.type === 'face' && item.corners?.length === 4) {
+        for (let i = 0; i < 4; i++) {
+          addLine(highlightGroup, item.corners[i], item.corners[(i + 1) % 4], color);
+        }
+      }
     }
     refreshPreview();
   }
@@ -224,6 +298,7 @@ function registerPickGizmo(TriCube) {
     clearCandidateMarkers();
     setCommittedPicks([]);
     setGhostCube(null);
+    if (highlightGroup) clearGroup(highlightGroup);
   }
 
   function dispose() {
@@ -239,6 +314,7 @@ function registerPickGizmo(TriCube) {
       candidateGroup = null;
       lineGroup = null;
       ghostGroup = null;
+      highlightGroup = null;
       pickMeshes = [];
     }
     refreshPreview();
@@ -249,6 +325,8 @@ function registerPickGizmo(TriCube) {
   TriCube.setHoverPickPoint = setHoverPoint;
   TriCube.setCommittedPickMarkers = setCommittedPicks;
   TriCube.setGhostCubePreview = setGhostCube;
+  TriCube.setGhostCubesPreview = setGhostCubes;
+  TriCube.setHighlightsPreview = setHighlights;
   TriCube.setGhostTrianglePreview = setGhostTrianglePreview;
   TriCube.clearPickGizmo = clearAll;
   TriCube.disposePickGizmo = dispose;

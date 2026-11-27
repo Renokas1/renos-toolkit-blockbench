@@ -493,15 +493,34 @@ function pickWorldPointFromRaycastTriFill(result, snapMode, context = {}) {
   const cube = result.element instanceof Cube ? result.element : result.cube;
 
   if (pickIndex === 0) {
-    if (result.type === 'vertex' && cube instanceof Cube && result.vertex_index != null) {
+    if (!(cube instanceof Cube)) return null;
+    if (snapMode === SNAP.FACE) {
+      return {
+        point: hitPoint.slice(),
+        outliner: null,
+        mode: SNAP.FACE,
+        cube,
+        face: result.face || null,
+        hint: 'Pick first triangle corner on a cube',
+      };
+    }
+    if (snapMode === SNAP.EDGE) {
+      const edgeSnap = resolveEdgeSnapPoint(hitPoint, {}, context.snapOptions);
+      if (edgeSnap) {
+        return {
+          ...edgeSnap,
+          cube,
+          face: result.face || null,
+          hint: 'Pick first triangle corner on a cube',
+        };
+      }
+    }
+    if (result.type === 'vertex' && result.vertex_index != null) {
       const entry = makeCornerEntry(cube, result.vertex_index);
       return { ...entry, face: result.face || null, hint: 'Pick anchor corner on a cube' };
     }
-    if (cube instanceof Cube) {
-      const entry = nearestCornerEntry(cube, hitPoint);
-      return { ...entry, face: result.face || null, hint: 'Pick anchor corner on a cube' };
-    }
-    return null;
+    const entry = nearestCornerEntry(cube, hitPoint);
+    return { ...entry, face: result.face || null, hint: 'Pick anchor corner on a cube' };
   }
 
   let point = hitPoint.slice();
@@ -667,6 +686,172 @@ function pickWorldPointFromRaycast(result, snapMode, context = {}) {
   };
 }
 
+function pickWorldPointFromRaycastPivot(result, snapMode, options = {}) {
+  if (!result || result.type === 'none') return null;
+
+  const hitPoint = TriCube.getRaycastHitPoint(result);
+  if (!hitPoint) return null;
+
+  const cube = result.element instanceof Cube ? result.element : result.cube;
+
+  if (snapMode === SNAP.FACE) {
+    return {
+      point: hitPoint,
+      outliner: null,
+      mode: SNAP.FACE,
+      cube: cube || null,
+      face: result.face || null,
+      hint: 'Pick pivot point on face',
+    };
+  }
+
+  if (snapMode === SNAP.EDGE) {
+    const edgeSnap = resolveEdgeSnapPoint(hitPoint, {}, options);
+    if (edgeSnap) {
+      return {
+        ...edgeSnap,
+        cube: cube || null,
+        face: result.face || null,
+        hint: 'Pick pivot point on edge',
+      };
+    }
+    return {
+      point: hitPoint,
+      outliner: null,
+      mode: SNAP.FACE,
+      cube: cube || null,
+      face: result.face || null,
+      hint: 'Pick pivot point',
+    };
+  }
+
+  if (result.type === 'vertex' && cube instanceof Cube && result.vertex_index != null) {
+    const entry = makeCornerEntry(cube, result.vertex_index);
+    return { ...entry, face: result.face || null, hint: 'Pick pivot corner' };
+  }
+
+  if (cube instanceof Cube) {
+    const entry = nearestCornerEntry(cube, hitPoint);
+    return { ...entry, face: result.face || null, hint: 'Pick pivot corner' };
+  }
+
+  const candidates = getPickCandidates(0, []);
+  if (candidates.entries.length) {
+    const snapped = resolveSnapPoint(hitPoint, candidates, SNAP.CORNER, options);
+    return {
+      ...snapped,
+      face: result.face || snapped.face || null,
+      hint: 'Pick pivot corner',
+    };
+  }
+
+  return {
+    point: hitPoint,
+    outliner: null,
+    mode: SNAP.FACE,
+    cube: null,
+    hint: 'Pick pivot point',
+  };
+}
+
+function pickFaceFromRaycast(result) {
+  if (!result || result.type === 'none') return null;
+  const cube = result.element instanceof Cube ? result.element : result.cube;
+  if (!(cube instanceof Cube)) return null;
+
+  const verts = getCubeVerticesWorld(cube);
+  if (verts.length !== 8) return null;
+
+  let faceName = result.face;
+  if (!faceName || !TriCube.FACE_VERTEX_INDICES?.[faceName]) {
+    // Fallback: pick the face whose plane is closest to the hitPoint
+    const hitPoint = TriCube.getRaycastHitPoint(result);
+    if (!hitPoint) return null;
+    let bestFace = null;
+    let bestDist = Infinity;
+    for (const name of Object.keys(TriCube.FACE_VERTEX_INDICES || {})) {
+      const geo = TriCube.getFaceGeometryFromVerts(verts, name);
+      if (!geo) continue;
+      const d = Math.abs(TriCube.dot(TriCube.sub(hitPoint, geo.center), geo.normal));
+      if (d < bestDist) {
+        bestDist = d;
+        bestFace = name;
+      }
+    }
+    faceName = bestFace;
+  }
+
+  if (!faceName) return null;
+  const geo = TriCube.getFaceGeometryFromVerts(verts, faceName);
+  if (!geo) return null;
+
+  return {
+    cube,
+    face: faceName,
+    verts,
+    from: cube.from.slice(),
+    to: cube.to.slice(),
+    corners: geo.corners,
+    center: geo.center,
+    normal: geo.normal,
+    hitPoint: TriCube.getRaycastHitPoint(result) || geo.center.slice(),
+  };
+}
+
+function pickEdgeFromRaycast(result) {
+  if (!result || result.type === 'none') return null;
+  const hitPoint = TriCube.getRaycastHitPoint(result);
+  if (!hitPoint) return null;
+
+  const cube = result.element instanceof Cube ? result.element : result.cube;
+  if (!(cube instanceof Cube)) return null;
+
+  const verts = getCubeVerticesWorld(cube);
+  if (verts.length !== 8) return null;
+
+  const facePick = pickFaceFromRaycast(result);
+  let candidateEdges = [];
+
+  if (facePick?.corners?.length === 4) {
+    // Prefer the 4 edges of the hovered face so surface tangent & normal match the clicked face
+    for (let i = 0; i < 4; i++) {
+      candidateEdges.push({
+        a: facePick.corners[i],
+        b: facePick.corners[(i + 1) % 4],
+      });
+    }
+  } else {
+    candidateEdges = getCubeEdgesWorld(cube);
+  }
+
+  const nearest = nearestEdgePoint(hitPoint, candidateEdges);
+  if (!nearest?.edge) return null;
+
+  const a = nearest.edge.a.slice();
+  const b = nearest.edge.b.slice();
+  const edgeDir = TriCube.normalize(TriCube.sub(b, a));
+  const edgeMid = TriCube.scale(TriCube.add(a, b), 0.5);
+
+  let tangent = null;
+  let normal = facePick?.normal ? facePick.normal.slice() : null;
+
+  if (facePick?.center && edgeDir) {
+    const rawOut = TriCube.sub(edgeMid, facePick.center);
+    const ortho = TriCube.sub(rawOut, TriCube.scale(edgeDir, TriCube.dot(rawOut, edgeDir)));
+    tangent = TriCube.normalize(ortho);
+  }
+
+  return {
+    a,
+    b,
+    midpoint: edgeMid,
+    cube,
+    face: facePick?.face || result.face || null,
+    tangent,
+    normal,
+  };
+}
+
 function snapModeFromEvent(event) {
   if (event?.shiftKey) return SNAP.EDGE;
   if (event?.ctrlKey || event?.metaKey) return SNAP.FACE;
@@ -682,6 +867,9 @@ function registerPickSnap(TriCube) {
   TriCube.pickWorldPointFromRaycast = pickWorldPointFromRaycast;
   TriCube.pickWorldPointFromRaycastTriFill = pickWorldPointFromRaycastTriFill;
   TriCube.pickWorldPointFromRaycastQuad = pickWorldPointFromRaycastQuad;
+  TriCube.pickWorldPointFromRaycastPivot = pickWorldPointFromRaycastPivot;
+  TriCube.pickFaceFromRaycast = pickFaceFromRaycast;
+  TriCube.pickEdgeFromRaycast = pickEdgeFromRaycast;
   TriCube.snapModeFromEvent = snapModeFromEvent;
   TriCube.getCubeEdgesWorld = getCubeEdgesWorld;
   TriCube.resolveEdgeSnapPoint = resolveEdgeSnapPoint;

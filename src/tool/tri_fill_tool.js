@@ -157,7 +157,21 @@ function registerTriFillTool(TriCube) {
     }
 
     const parent = TriCube.getInsertionParent(state.picks);
-    Undo.initEdit({ elements: [], outliner: true, selection: true });
+    const atlasSlot = TriCube.peekTriFillAtlasSlot?.();
+
+    const initUndoAspects = {
+      elements: [],
+      outliner: true,
+      selection: true,
+      bitmap: true,
+    };
+    if (atlasSlot?.isNew) {
+      initUndoAspects.textures = [];
+      initUndoAspects.texture_order = true;
+    } else if (atlasSlot?.tex) {
+      initUndoAspects.textures = [atlasSlot.tex];
+    }
+    Undo.initEdit(initUndoAspects);
 
     const cube = TriCube.createTriangleFillFromResult(computed, parent, state.picks);
 
@@ -168,11 +182,21 @@ function registerTriFillTool(TriCube) {
     });
 
     // Must run last — updateView faces/uv would restore null textures (#missing in JSON).
-    TriCube.applyTriFillFace?.(cube, state.picks, computed);
+    const fillInfo = TriCube.applyTriFillFace?.(cube, state.picks, computed);
 
     cube.select();
 
-    Undo.finishEdit('Create triangle fill from 3 points');
+    const finishUndoAspects = {
+      elements: [cube],
+      outliner: true,
+      selection: true,
+      bitmap: true,
+    };
+    if (fillInfo?.texture) {
+      finishUndoAspects.textures = [fillInfo.texture];
+      if (fillInfo.isNewAtlas) finishUndoAspects.texture_order = true;
+    }
+    Undo.finishEdit('Create triangle fill from 3 points', finishUndoAspects);
     status(`Tri-Fill: created ${TriCube.formatSizeLabel(computed.sizes)} patch (camera-facing face)`);
     resetPicks();
   }

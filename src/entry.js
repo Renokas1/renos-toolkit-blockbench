@@ -1,13 +1,14 @@
 /**
- * Tri-Cube, Quad-Cube & Tri-Fill — Blockbench plugin entry (bundled into dist/tri_cube_tool.js)
+ * Tri-Cube, Quad-Cube, Tri-Fill, Pivot Snap, Panel Join & Edge Bridge — Blockbench plugin entry
  */
 function registerTriCubePlugin(TriCube) {
   Plugin.register('tri_cube_tool', {
     title: 'Tri-Cube Tools',
     author: 'Renokas1',
-    description: 'Oriented boxes and triangle UV fills from point picks on Java block models',
+    description:
+      'Oriented boxes, triangle UV fills, snap pivot, panel miter/bevel join, and edge-to-edge bridge loft for Java block models',
     about:
-      'Tri-Cube: 3 picks on one face. Quad-Cube: 4 picks on a plane. Tri-Fill: 3 triangle corners, zero-depth camera-facing face (triangle texture atlas coming). Shift = edge, Ctrl = face. Java Block models recommended.',
+      'Tri-Cube (3 picks), Quad-Cube (4 picks), Tri-Fill (3 picks), Pivot Snap (1 pick), Panel Join (2 faces: Miter or Bevel), and Edge Bridge (2 edges: flat or curved loft).',
     icon: 'crop_square',
     version: PLUGIN_VERSION,
     variant: 'desktop',
@@ -21,16 +22,24 @@ function registerTriCubePlugin(TriCube) {
       TriCube.registerTriCubeToolUi();
       TriCube.registerQuadCubeToolUi();
       TriCube.registerTriFillToolUi();
+      TriCube.registerTriFillAtlasCleanup?.();
+      TriCube.registerPivotSnapToolUi();
+      TriCube.registerPanelJoinToolUi();
+      TriCube.registerEdgeBridgeToolUi();
       console.log(
         `%c[Tri-Cube] v${PLUGIN_VERSION} loaded OK`,
         'color:#33ff66;font-weight:bold',
-        '— Tri-Cube, Quad-Cube, Tri-Fill'
+        '— Tri-Cube, Quad-Cube, Tri-Fill, Pivot Snap, Panel Join, Edge Bridge'
       );
     },
     onunload() {
       TriCube.unregisterTriCubeToolUi?.();
       TriCube.unregisterQuadCubeToolUi?.();
       TriCube.unregisterTriFillToolUi?.();
+      TriCube.unregisterTriFillAtlasCleanup?.();
+      TriCube.unregisterPivotSnapToolUi?.();
+      TriCube.unregisterPanelJoinToolUi?.();
+      TriCube.unregisterEdgeBridgeToolUi?.();
       TriCube.disposePickGizmo?.();
     },
   });

@@ -6,7 +6,10 @@ Create **oriented boxes** and **triangle UV fills** from clicks on existing geom
 
 - **Tri-Cube** — 3 picks on one face (anchor + 2 edges)
 - **Quad-Cube** — 4 picks near a plane; best-fit rectangular face, 1-unit depth
-- **Tri-Fill** — 3 triangle corners; zero-depth camera-facing face (triangle texture atlas planned)
+- **Tri-Fill** — 3 triangle corners; zero-depth camera-facing face with auto-baked alpha-cutout triangle texture atlas
+- **Pivot Snap** — 1 pick; move the selected cube(s) or group pivot to any snapped corner, edge, or face point without moving geometry
+- **Panel Join** — 2 faces; extend/trim two angled cubes flush at their seam (Miter) or add 1–6 chamfer/curved corner panels (Bevel)
+- **Edge Bridge** — 2 edges; bridge two cube edges with 1 flat panel or 2–12 smoothly curved loft cubes
 
 ## Install
 
@@ -60,7 +63,28 @@ If you still see `setSelected` errors, Blockbench is running a stale copy — re
 | 1 | On a cube corner or face (**texture source**) |
 | 2–3 | The other two corners of the triangle (same plane) |
 
-Creates a **zero-depth** coplanar patch with **only the camera-facing face** enabled. Pick 1’s texture is copied to that face for now; shared triangle-fill PNGs are the next step.
+Creates a **zero-depth** coplanar patch with **only the camera-facing face** enabled, and bakes an exact **alpha-cutout triangle** sampled from Pick 1's texture into a shared `tri_fill_atlas.png` texture (4×4 grid of 64×64 tiles).
+
+### Pivot Snap (1 pick)
+
+1. Select one or more cubes (or a group).
+2. **Tools → Pivot Snap Tool** (toggle on).
+3. Hover any cube corner, edge, or face (same snap modifiers as the other tools) and **click** to move the pivot point there without moving the geometry.
+   - **Alt + click** a cube to switch the selected cube while staying in the tool (or click a cube directly if nothing is selected).
+
+### Panel Join (2 faces)
+
+1. **Tools → Panel Join Tool** (toggle on).
+2. Click **Face A** on Cube A, then **Face B** on Cube B.
+   - **Miter** (default): extends/trims both cubes cleanly to their 3D plane intersection seam.
+   - **Bevel** (`M` key): trims both cubes back by the bevel size and generates `1–6` chamfer/curved corner cubes.
+   - Keys: `M` = Miter/Bevel, `1–6` = bevel segments, `+/-` = bevel size, `C` = smooth/linear, `Esc` = cancel/exit.
+
+### Edge Bridge (2 edges)
+
+1. **Tools → Edge Bridge Tool** (toggle on).
+2. Click **Edge A** on Cube A, then **Edge B** on Cube B.
+   - Keys: `1–9` or `+/-` = segment count (`1` = flat panel, `2+` = smooth curved loft), `C` = smooth/linear, `F` = flip twist, `[/]` = depth (`0.25–2`), `Esc` = cancel/exit.
 
 **Snap modifiers** (all tools)
 
@@ -92,14 +116,17 @@ src/
   math/vec3.js                  — vec3 helpers (testable)
   math/cube_from_points.js      — 3-point cube geometry
   math/triangle_from_points.js  — triangle fill geometry (zero depth)
+  math/pivot_transfer.js        — rotated-cube pivot transfer math
   snap/pick_snap.js             — raycast + corner/edge snap
   blockbench/space.js           — placement, rotation, vertex snap
+  blockbench/pivot.js           — target pivot resolution & transfer
   blockbench/copy_uv.js         — copy UV/texture from first pick
   blockbench/tri_fill_uv.js     — camera-facing single face setup
-  preview/pick_gizmo.js         — ghost wireframe preview
+  preview/pick_gizmo.js         — ghost wireframe & pivot preview
   tool/tri_cube_tool.js         — 3-click box tool
   tool/quad_cube_tool.js        — 4-click box tool
   tool/tri_fill_tool.js         — 3-click triangle fill tool
+  tool/pivot_snap_tool.js       — 1-click snap pivot tool
   entry.js                  — Plugin.register
 ```
 

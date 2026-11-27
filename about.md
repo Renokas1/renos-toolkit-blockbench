@@ -29,7 +29,26 @@ Both tools extrude **1 unit** inward. Width/height come from your picks.
    - **Pick 1** — on a cube (texture/UV sampled from this face)
    - **Picks 2–3** — the other triangle corners (same plane)
 
-Creates a **zero-depth coplanar face** with **only the camera-facing side enabled**. Texture from pick 1 is copied to that face for now; shared triangle-fill PNGs are planned next.
+Creates a **zero-depth coplanar face** with **only the camera-facing side enabled**, and bakes an exact **alpha-cutout triangle** sampled from Pick 1's texture into a shared `tri_fill_atlas.png` atlas texture.
+
+## Pivot Snap (1 pick)
+
+1. Select one or more cubes (or a group).
+2. Enable **Tools → Pivot Snap Tool**.
+3. Click any snapped corner, edge, or face point to move the pivot there without moving the geometry.
+   - **Alt + click** on a cube switches the selected cube without leaving the tool (or click any cube if nothing is selected).
+
+## Panel Join (2 faces)
+
+1. Enable **Tools → Panel Join Tool**.
+2. Click two angled faces on different cubes:
+   - **Miter mode** (default) — extends or trims both cubes so their outer faces meet flush at their seam.
+   - **Bevel mode** (`M`) — trims both cubes back and inserts `1–6` chamfer or curved corner panels (`1–6` segments, `+/-` bevel size, `C` smooth/linear).
+
+## Edge Bridge (2 edges)
+
+1. Enable **Tools → Edge Bridge Tool**.
+2. Click an edge on Cube A, then an edge on Cube B to bridge them with `1` flat panel or `2–12` smoothly curved loft cubes (`1–9` or `+/-` segments, `C` smooth/linear, `F` flip twist, `[/]` depth).
 
 ### Snap modifiers (all tools)
 
