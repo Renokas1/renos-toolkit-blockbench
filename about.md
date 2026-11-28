@@ -62,6 +62,12 @@ Select the faces you want to paint together (e.g. a multi-panel headlight) and c
 
 Removes faces that are impossible to see (completely covered by solid opaque cubes or sealed inside an opaque shell—transparent windows and `tri_fill` planes do not hide faces behind them), reports the exact count removed, and can be undone in one step with `Ctrl+Z`.
 
+## Tint Index Tools (`Tools` / UV Toolbar)
+
+- **Set Tint (0) / Clear Tint on Selected Cubes** — batch-sets `"tintindex": 0` or clears it (`-1`) across all active faces of selected cubes.
+- **Set Tint (0) / Clear Tint on Selected Faces** — precise face-level buttons in both `Tools` and the **UV toolbar**.
+- **Tint Face Tool** — highlights all tinted faces in green in the 3D viewport; click any face to toggle `tintindex: 0`, `Shift+click` to tint a whole cube, `Ctrl+click` to clear a whole cube.
+
 ### Snap modifiers (all tools)
 
 | Modifier | Snaps to |

@@ -29,10 +29,11 @@ function registerTriCubePlugin(TriCube) {
       TriCube.registerUvAspectLockUi?.();
       TriCube.registerUvArrangeActionUi?.();
       TriCube.registerHiddenFacesActionUi?.();
+      TriCube.registerTintToolsUi?.();
       console.log(
         `%c[Tri-Cube] v${PLUGIN_VERSION} loaded OK`,
         'color:#33ff66;font-weight:bold',
-        '— Tri-Cube, Quad-Cube, Tri-Fill, Pivot Snap, Panel Join, Edge Bridge, UV Tools, Remove Hidden Faces'
+        '— Tri-Cube, Quad-Cube, Tri-Fill, Pivot Snap, Panel Join, Edge Bridge, UV Tools, Remove Hidden Faces, Tint Tools'
       );
     },
     onunload() {
@@ -46,6 +47,7 @@ function registerTriCubePlugin(TriCube) {
       TriCube.unregisterUvAspectLockUi?.();
       TriCube.unregisterUvArrangeActionUi?.();
       TriCube.unregisterHiddenFacesActionUi?.();
+      TriCube.unregisterTintToolsUi?.();
       TriCube.disposePickGizmo?.();
     },
   });

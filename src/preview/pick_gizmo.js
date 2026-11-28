@@ -17,6 +17,7 @@ function registerPickGizmo(TriCube) {
   let lineGroup = null;
   let ghostGroup = null;
   let highlightGroup = null;
+  let tintOverlayGroup = null;
 
   function ensureRoot() {
     if (root || typeof THREE === 'undefined' || typeof Canvas === 'undefined') return root;
@@ -293,12 +294,57 @@ function registerPickGizmo(TriCube) {
     refreshPreview();
   }
 
+  /**
+   * Render many face outlines in a single THREE.LineSegments draw call (used by Tint Face Tool).
+   * facesCorners: Array of corners[4]
+   */
+  function setTintOverlayFaces(facesCorners, color = 0x33ff66) {
+    ensureRoot();
+    if (!root) return;
+    if (!tintOverlayGroup) {
+      tintOverlayGroup = new THREE.Group();
+      tintOverlayGroup.name = 'tri_cube_tint_overlay';
+      root.add(tintOverlayGroup);
+    }
+    clearGroup(tintOverlayGroup);
+    if (!facesCorners || !facesCorners.length) {
+      refreshPreview();
+      return;
+    }
+
+    const positions = [];
+    for (const corners of facesCorners) {
+      if (!corners || corners.length !== 4) continue;
+      for (let i = 0; i < 4; i++) {
+        const a = corners[i];
+        const b = corners[(i + 1) % 4];
+        positions.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      }
+    }
+
+    if (positions.length) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      const mat = new THREE.LineBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.85,
+        depthTest: false,
+      });
+      const segs = new THREE.LineSegments(geo, mat);
+      segs.renderOrder = 998;
+      tintOverlayGroup.add(segs);
+    }
+    refreshPreview();
+  }
+
   function clearAll() {
     setHoverPoint(null);
     clearCandidateMarkers();
     setCommittedPicks([]);
     setGhostCube(null);
     if (highlightGroup) clearGroup(highlightGroup);
+    if (tintOverlayGroup) clearGroup(tintOverlayGroup);
   }
 
   function dispose() {
@@ -315,6 +361,7 @@ function registerPickGizmo(TriCube) {
       lineGroup = null;
       ghostGroup = null;
       highlightGroup = null;
+      tintOverlayGroup = null;
       pickMeshes = [];
     }
     refreshPreview();
@@ -327,6 +374,7 @@ function registerPickGizmo(TriCube) {
   TriCube.setGhostCubePreview = setGhostCube;
   TriCube.setGhostCubesPreview = setGhostCubes;
   TriCube.setHighlightsPreview = setHighlights;
+  TriCube.setTintOverlayFaces = setTintOverlayFaces;
   TriCube.setGhostTrianglePreview = setGhostTrianglePreview;
   TriCube.clearPickGizmo = clearAll;
   TriCube.disposePickGizmo = dispose;

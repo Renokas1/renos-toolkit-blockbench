@@ -1,12 +1,12 @@
 {
   "name": "tri-cube-blockbench",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "private": true,
-  "description": "Blockbench plugin — oriented cubes, triangle fills, snap pivot, panel join, edge bridge, UV tools, and hidden face removal",
+  "description": "Blockbench plugin — oriented cubes, triangle fills, snap pivot, panel join, edge bridge, UV tools, hidden face removal, and tintindex tools",
   "scripts": {
     "build": "node scripts/build.js",
     "install-plugin": "node scripts/install-plugin.js",
-    "test": "node test/cube_from_points.test.js && node test/cube_from_four_points.test.js && node test/triangle_from_points.test.js && node test/pivot_transfer.test.js && node test/edge_bridge.test.js && node test/panel_join.test.js && node test/uv_aspect.test.js && node test/uv_arrange.test.js && node test/hidden_faces.test.js"
+    "test": "node test/cube_from_points.test.js && node test/cube_from_four_points.test.js && node test/triangle_from_points.test.js && node test/pivot_transfer.test.js && node test/edge_bridge.test.js && node test/panel_join.test.js && node test/uv_aspect.test.js && node test/uv_arrange.test.js && node test/hidden_faces.test.js && node test/tint_tools.test.js"
   },
   "devDependencies": {
     "blockbench-types": "^4.0.0"

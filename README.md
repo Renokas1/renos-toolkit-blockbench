@@ -13,6 +13,7 @@ Create **oriented boxes** and **triangle UV fills** from clicks on existing geom
 - **Lock UV Aspect Ratio** — toggle button in the UV toolbar; scales UV Size X and Y proportionally when either is changed
 - **Arrange Selected Face UVs** — 1-click button in the UV toolbar & Tools menu; projects selected faces into UV space matching their 3D layout & orientation (auto-rotates 0°/90°/180°/270°) for easy painting
 - **Remove Hidden Faces** — `Tools → Remove Hidden Faces`; deletes faces completely buried inside solid opaque cubes or sealed inside the model, reports how many were removed, and supports single-step `Ctrl+Z` Undo
+- **Tint Index Tools** — set `"tintindex": 0` or clear it (`-1`) on selected cubes or selected faces (Tools menu + UV toolbar), plus **Tint Face Tool** with a live green overlay of all tinted faces and 1-click face toggling
 
 ## Install
 
