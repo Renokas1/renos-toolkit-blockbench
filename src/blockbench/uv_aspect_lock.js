@@ -390,7 +390,7 @@ function registerUvAspectLock(TriCube) {
           installHooks();
           attachToToolbar();
         } catch (err) {
-          console.warn('[Tri-Cube] Delayed UV toolbar attach failed:', err);
+          console.warn('[Reno Toolkit] Delayed UV toolbar attach failed:', err);
         }
       }, 250);
     }

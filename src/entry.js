@@ -1,22 +1,24 @@
 /**
- * Tri-Cube, Quad-Cube, Tri-Fill, Pivot Snap, Panel Join & Edge Bridge — Blockbench plugin entry
+ * Reno's Modeling Toolkit — Blockbench plugin entry (bundled into dist/reno_modeling_toolkit.js)
  */
 function registerTriCubePlugin(TriCube) {
-  Plugin.register('tri_cube_tool', {
-    title: 'Tri-Cube Tools',
+  Plugin.register('reno_modeling_toolkit', {
+    title: "Reno's Modeling Toolkit",
     author: 'Renokas1',
     description:
-      'Oriented boxes, triangle UV fills, snap pivot, panel miter/bevel join, and edge-to-edge bridge loft for Java block models',
+      'Hard-surface & vehicle modeling toolkit for Java block models: oriented boxes, triangle UV fills, snap pivot, panel join, edge bridge, UV tools, hidden face removal, and tintindex controls',
     about:
-      'Tri-Cube (3 picks), Quad-Cube (4 picks), Tri-Fill (3 picks), Pivot Snap (1 pick), Panel Join (2 faces: Miter or Bevel), and Edge Bridge (2 edges: flat or curved loft).',
-    icon: 'crop_square',
+      "Reno's Modeling Toolkit bundles Tri-Cube, Quad-Cube, Tri-Fill (with auto-compacting alpha-cutout atlas), Pivot Snap, Panel Join (Miter/Bevel), Edge Bridge/Loft, Lock UV Aspect Ratio, Arrange Selected Face UVs, Remove Hidden Faces, and Tint Index (tintindex: 0) tools.",
+    icon: 'construction',
     version: PLUGIN_VERSION,
     variant: 'desktop',
     min_version: '5.0.0',
     tags: ['Minecraft: Java Edition'],
     onload() {
       if (typeof Tool !== 'function') {
-        console.error('[Tri-Cube] Blockbench Tool API missing — update Blockbench or reload the correct plugin file.');
+        console.error(
+          "[Reno's Modeling Toolkit] Blockbench Tool API missing — update Blockbench or reload the correct plugin file."
+        );
         return;
       }
       TriCube.registerTriCubeToolUi();
@@ -31,7 +33,7 @@ function registerTriCubePlugin(TriCube) {
       TriCube.registerHiddenFacesActionUi?.();
       TriCube.registerTintToolsUi?.();
       console.log(
-        `%c[Tri-Cube] v${PLUGIN_VERSION} loaded OK`,
+        `%c[Reno's Modeling Toolkit] v${PLUGIN_VERSION} loaded OK`,
         'color:#33ff66;font-weight:bold',
         '— Tri-Cube, Quad-Cube, Tri-Fill, Pivot Snap, Panel Join, Edge Bridge, UV Tools, Remove Hidden Faces, Tint Tools'
       );

@@ -270,7 +270,7 @@ function createCubeFromResult(result, parent, picks, options = {}) {
 
   if (best.ghostScore > GHOST_ALIGN_EPS && typeof console !== 'undefined') {
     console.warn(
-      `[Tri-Cube] cube/ghost mismatch (ghost=${best.ghostScore.toFixed(3)}, picks=${best.pickScore.toFixed(3)}, extrude=${best.extrudeSign})`
+      `[Reno Toolkit] cube/ghost mismatch (ghost=${best.ghostScore.toFixed(3)}, picks=${best.pickScore.toFixed(3)}, extrude=${best.extrudeSign})`
     );
   }
 

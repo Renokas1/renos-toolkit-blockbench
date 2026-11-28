@@ -208,7 +208,7 @@ function registerHiddenFacesAction(TriCube) {
     const msg = `Removed ${hidden.length} hidden face${hidden.length === 1 ? '' : 's'} across ${affectedCubes.length} cube${affectedCubes.length === 1 ? '' : 's'} (Ctrl+Z to undo)`;
     Blockbench?.setStatusBarText?.(msg);
     Blockbench?.showQuickMessage?.(msg, 3000);
-    if (typeof console !== 'undefined') console.log(`[Tri-Cube] ${msg}`);
+    if (typeof console !== 'undefined') console.log(`[Reno Toolkit] ${msg}`);
 
     return { removedFaces: hidden.length, affectedCubes: affectedCubes.length };
   }

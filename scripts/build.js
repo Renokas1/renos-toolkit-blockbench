@@ -1,14 +1,17 @@
 /**
- * Bundles src/*.js into dist/tri_cube_tool.js for Blockbench.
- * Plugin id must match filename: tri_cube_tool.js
+ * Bundles src/*.js into dist/reno_modeling_toolkit.js for Blockbench.
+ * Plugin id must match filename: reno_modeling_toolkit.js
  */
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const PLUGIN_ID = 'tri_cube_tool';
+const PLUGIN_ID = 'reno_modeling_toolkit';
 const OUT = path.join(ROOT, 'dist', `${PLUGIN_ID}.js`);
-const LEGACY_OUT = path.join(ROOT, 'dist', 'tri_cube.js');
+const LEGACY_OUTS = [
+  path.join(ROOT, 'dist', 'tri_cube.js'),
+  path.join(ROOT, 'dist', 'tri_cube_tool.js'),
+];
 
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const version = pkg.version;
@@ -101,12 +104,13 @@ const chunks = [
   '',
   read('src/entry.js'),
   '  registerTriCubePlugin(TriCube);',
+  '  window.RenoToolkit = TriCube;',
   '  window.TriCube = TriCube;',
 ];
 
 const output = `/**
- * Tri-Cube v${version} — BUILT FILE (${PLUGIN_ID}.js)
- * If you see "setSelected" errors you are running an OLD cached plugin — remove tri_cube, load THIS file.
+ * Reno's Modeling Toolkit v${version} — BUILT FILE (${PLUGIN_ID}.js)
+ * Remove any old tri_cube / tri_cube_tool plugin in Blockbench and load THIS file.
  */
 (() => {
   const PLUGIN_VERSION = '${version}';
@@ -127,8 +131,10 @@ if (fs.existsSync(ABOUT_SRC)) {
   console.warn('Missing about.md — Blockbench dev reload may log CDN 404 errors');
 }
 
-if (fs.existsSync(LEGACY_OUT)) {
-  fs.unlinkSync(LEGACY_OUT);
-  console.log('Removed stale dist/tri_cube.js (use tri_cube_tool.js instead)');
+for (const legacyPath of LEGACY_OUTS) {
+  if (fs.existsSync(legacyPath)) {
+    fs.unlinkSync(legacyPath);
+    console.log(`Removed stale ${path.relative(ROOT, legacyPath)} (use ${PLUGIN_ID}.js instead)`);
+  }
 }
 console.log(`Built dist/${PLUGIN_ID}.js (v${version})`);
